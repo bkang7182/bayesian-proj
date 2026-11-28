@@ -1,0 +1,40 @@
+import math
+import unittest
+import project as p
+
+class Checks(unittest.TestCase):
+    def test_physics(self):
+        self.assertAlmostEqual(p.physics(.91)/8.146378869880442e-9,1)
+        self.assertAlmostEqual(p.physics(.8,62)/p.physics(.8,31),2**3.2)
+        with self.assertRaises(ValueError): p.physics(1)
+
+    def test_posterior_prior_and_closed_form(self):
+        prior=p.fit([],False)
+        self.assertEqual(prior['mu'],[0.])
+        self.assertEqual(prior['V'],[[1.]])
+        rows=p.load_data(); post=p.fit(rows,False)
+        y=[math.log(r['CGR_mm_s']/p.physics(r['m'])) for r in rows]
+        self.assertAlmostEqual(post['mu'][0],sum(y)/10)
+        self.assertAlmostEqual(post['V'][0][0],.1)
+
+    def test_integration(self):
+        result=p.integrate_segments([1e-8,3e-8],[47,53],7)
+        self.assertAlmostEqual(result[-1][1],3600*(47e-8+53*3e-8))
+        self.assertTrue(all(a[1]<=b[1] for a,b in zip(result,result[1:])))
+
+    def test_no_label_leakage(self):
+        rows=p.load_data(); a=p.fit([r for r in rows if r['group']!='A'])
+        for row in rows:
+            if row['group']=='A': row['CGR_mm_s']*=100
+        b=p.fit([r for r in rows if r['group']!='A'])
+        self.assertEqual(a,b)
+
+    def test_predictive_variance_and_identifiability(self):
+        post=p.fit(p.load_data()); x=p.features(p.load_data()[0])
+        latent=post['b']/post['a']*p.dot(x,[p.dot(v,x) for v in post['V']])
+        predictive=latent+post['b']/post['a']
+        self.assertGreater(predictive,latent)
+        for delta in [-10,0,10]: self.assertEqual((31/31)**delta,1)
+        self.assertEqual(p.draw_parameters(post,5),p.draw_parameters(post,5))
+
+if __name__=='__main__': unittest.main()

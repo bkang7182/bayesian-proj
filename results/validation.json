@@ -1,0 +1,32 @@
+{
+  "constant_prior_0.5": {
+    "log10_RMSE": 0.41573626673442315,
+    "coverage90": 0.7777777777777778,
+    "mean_log_predictive_density": -1.694658879698242
+  },
+  "constant_prior_1.0": {
+    "log10_RMSE": 0.3920812517362935,
+    "coverage90": 0.7777777777777778,
+    "mean_log_predictive_density": -1.6794111917495873
+  },
+  "constant_prior_2.0": {
+    "log10_RMSE": 0.3940755329381004,
+    "coverage90": 0.7777777777777778,
+    "mean_log_predictive_density": -1.7344544644273099
+  },
+  "slope_prior_0.5": {
+    "log10_RMSE": 0.38772273418086356,
+    "coverage90": 0.7777777777777778,
+    "mean_log_predictive_density": -1.6044603111272169
+  },
+  "slope_prior_1.0": {
+    "log10_RMSE": 0.36428358596013777,
+    "coverage90": 0.7777777777777778,
+    "mean_log_predictive_density": -1.5772436498452547
+  },
+  "slope_prior_2.0": {
+    "log10_RMSE": 0.37226934776841036,
+    "coverage90": 0.7777777777777778,
+    "mean_log_predictive_density": -1.6600303076086214
+  }
+}

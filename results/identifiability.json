@@ -1,0 +1,15 @@
+{
+  "parameter": "delta in (K/31)^delta",
+  "design_column": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "conclusion": "Every case starts at K = 31, so changing the extra exponent leaves every predicted rate the same. Its independent prior therefore also gives its posterior."
+}
