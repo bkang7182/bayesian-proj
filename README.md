@@ -1,0 +1,33 @@
+# Bayesian crack-growth forecasting
+
+A Python study of how nine stress-corrosion measurements constrain a crack-growth forecast. Bayesian regression estimates a correction to a published physical rate law and carries uncertainty in that correction through three hypothetical exposure schedules.
+
+![Projected crack extension over 100 hours for three chemistry schedules](results/trajectories.svg)
+
+The switch scenario uses case 9 chemistry for 50 hours, followed by case 1 chemistry for 50 hours. Each shaded band contains the central 90% of projected median growth paths under coefficient uncertainty. The assumed stress intensity is fixed at 31 MPa√m.
+
+## Results
+
+| Held-out chemistry test | Log₁₀ RMSE ↓ | 90% interval coverage | Mean log predictive density ↑ |
+|---|---:|---:|---:|
+| Single correction | 0.392 | 7/9 | −1.679 |
+| Correction varies with repassivation exponent | 0.364 | 7/9 | −1.577 |
+
+Both models missed cases 8 and 9, which belong to the same withheld gas mixture. Both measured rates exceeded the upper predictive bounds for the model with a slope. Testing at multiple initial stress intensities would answer a different open question: how the correction changes with loading. The nine experiments here all share one initial value.
+
+## Reproduce the analysis
+
+Run from the folder containing `project.py` with Python 3.10 or later. The analysis uses the standard library.
+
+```sh
+python -m unittest test_project.py
+python project.py
+```
+
+[Implementation](project.py) · [Input data](data.csv) · [Held-out predictions](results/slope_prior_1.0_heldout.csv) · [Posterior and methods](METHODS.md)
+
+## Data and scope
+
+The observations are nine published rates for sensitized 304 stainless steel at 288 °C. The physical baseline uses equations 1–2 and Table 3. Table 4 gives the rates, and Figure 5 supplies the case-specific repassivation exponents. All three time histories are simulations.
+
+Peng, Kwon & Shoji (2004), *Journal of Nuclear Materials* 324, 52–61. [Read the paper](https://doi.org/10.1016/j.jnucmat.2003.09.008).
