@@ -126,11 +126,11 @@ def integrate_segments(rates, durations_hours, step_hours=1.):
     """RK4 for da/dt=v(condition,beta), frozen K and constant conditions per segment.
     Segments end exactly at switches. State is crack EXTENSION in mm, a(0)=0.
     """
-    if step_hours<=0 or len(rates)!=len(durations_hours):
+    if not math.isfinite(step_hours) or step_hours<=0 or len(rates)!=len(durations_hours):
         raise ValueError('Invalid integration settings')
     a=0.; time=0.; history=[(time,a)]
     for v,duration in zip(rates,durations_hours):
-        if not math.isfinite(v) or v<0 or duration<0:
+        if not math.isfinite(v) or v<0 or not math.isfinite(duration) or duration<0:
             raise ValueError('Invalid rate or duration')
         remaining=duration
         while remaining>1e-10:

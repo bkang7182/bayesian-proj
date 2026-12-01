@@ -22,6 +22,13 @@ class Checks(unittest.TestCase):
         self.assertAlmostEqual(result[-1][1],3600*(47e-8+53*3e-8))
         self.assertTrue(all(a[1]<=b[1] for a,b in zip(result,result[1:])))
 
+    def test_nonfinite_integration_times(self):
+        for value in (math.nan, math.inf, -math.inf):
+            with self.assertRaises(ValueError):
+                p.integrate_segments([1e-8], [value])
+            with self.assertRaises(ValueError):
+                p.integrate_segments([1e-8], [1], value)
+
     def test_no_label_leakage(self):
         rows=p.load_data(); a=p.fit([r for r in rows if r['group']!='A'])
         for row in rows:
