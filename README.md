@@ -15,6 +15,14 @@ The switch scenario uses case 9 chemistry for 50 hours, followed by case 1 chemi
 
 Both models missed cases 8 and 9, which belong to the same withheld gas mixture. Both measured rates exceeded the upper predictive bounds for the model with a slope. Testing at multiple initial stress intensities would answer a different open question: how the correction changes with loading. The nine experiments here all share one initial value.
 
+### Reading the result files
+
+| File | What the values represent |
+|---|---|
+| [Held-out predictions](results/slope_prior_1.0_heldout.csv) | Compare each measured rate (`observed`, mm/s) with the model estimate (`prediction`, mm/s) made while its chemistry group was withheld. |
+| [Rate intervals](results/rate_intervals.csv) | The fit uses all nine cases. For each case, `latent_rate` summarizes uncertainty in the underlying median rate (mm/s). `new_rate_predictive` also includes variation expected for another observation. |
+| [Simulated trajectories](results/trajectories.csv) | At each elapsed time (`hours`), `low90`, `median`, and `high90` summarize simulated cumulative crack extension in mm. |
+
 ## Reproduce the analysis
 
 Run from the folder containing `project.py` with Python 3.10 or later. The analysis uses the standard library.
@@ -24,7 +32,7 @@ python -m unittest test_project.py
 python project.py
 ```
 
-[Implementation](project.py) · [Input data](data.csv) · [Held-out predictions](results/slope_prior_1.0_heldout.csv) · [Posterior and methods](METHODS.md)
+[Implementation](project.py) · [Input data](data.csv) · [Posterior and methods](METHODS.md)
 
 ## Data and scope
 
