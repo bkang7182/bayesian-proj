@@ -142,8 +142,9 @@ def integrate_segments(rates, durations_hours, step_hours=1.):
 
 def trajectories(post, rows):
     # The switch is hypothetical. Each segment uses one complete published chemistry case.
-    specs={'case_1_constant':([rows[0]],[100]),'case_9_constant':([rows[8]],[100]),
-           'case_9_to_1_at_50h':([rows[8],rows[0]],[50,50])}
+    cases = {row['case']: row for row in rows}
+    specs={'case_1_constant':([cases[1]],[100]),'case_9_constant':([cases[9]],[100]),
+           'case_9_to_1_at_50h':([cases[9],cases[1]],[50,50])}
     out=[]
     for name,(conditions,durations) in specs.items():
         paths=[]

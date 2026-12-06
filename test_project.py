@@ -17,6 +17,12 @@ class Checks(unittest.TestCase):
         self.assertAlmostEqual(post['mu'][0],sum(y)/10)
         self.assertAlmostEqual(post['V'][0][0],.1)
 
+    def test_trajectory_scenarios_follow_case_ids(self):
+        rows = p.load_data()
+        post = p.fit(rows)
+        expected = p.trajectories(post, rows)
+        self.assertEqual(expected, p.trajectories(post, list(reversed(rows))))
+
     def test_integration(self):
         result=p.integrate_segments([1e-8,3e-8],[47,53],7)
         self.assertAlmostEqual(result[-1][1],3600*(47e-8+53*3e-8))
