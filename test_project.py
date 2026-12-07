@@ -36,11 +36,27 @@ class Checks(unittest.TestCase):
                 p.integrate_segments([1e-8], [1], value)
 
     def test_no_label_leakage(self):
-        rows=p.load_data(); a=p.fit([r for r in rows if r['group']!='A'])
+        rows = p.load_data()
+        baseline, _ = p.validate(rows)
+        # Perturb group A measurements in memory to exercise the actual fold split.
         for row in rows:
-            if row['group']=='A': row['CGR_mm_s']*=100
-        b=p.fit([r for r in rows if r['group']!='A'])
-        self.assertEqual(a,b)
+            if row['group'] == 'A':
+                row['CGR_mm_s'] *= 100
+        perturbed, _ = p.validate(rows)
+
+        def held_out(results):
+            return {r['case']: r for r in results if r['group'] == 'A'}
+
+        before, after = held_out(baseline), held_out(perturbed)
+        expected_cases = {r['case'] for r in rows if r['group'] == 'A'}
+        self.assertTrue(expected_cases)
+        self.assertEqual(before.keys(), expected_cases)
+        self.assertEqual(after.keys(), expected_cases)
+        for case in expected_cases:
+            with self.subTest(case=case):
+                self.assertEqual(after[case]['observed'], 100 * before[case]['observed'])
+                for field in ('prediction', 'low90', 'high90'):
+                    self.assertEqual(after[case][field], before[case][field])
 
     def test_predictive_variance_and_identifiability(self):
         post=p.fit(p.load_data()); x=p.features(p.load_data()[0])
