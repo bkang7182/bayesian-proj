@@ -164,10 +164,13 @@ def make_svg(rows):
     ymax=max(r['high90'] for r in rows)*1.1
     x=lambda t:80+6.5*t
     y=lambda a:390-310*a/ymax
-    parts=['<svg xmlns="http://www.w3.org/2000/svg" width="850" height="540" viewBox="0 0 850 540">',
+    parts=['<svg xmlns="http://www.w3.org/2000/svg" width="850" height="540" viewBox="0 0 850 540" role="img" aria-labelledby="title desc">',
+           '<title id="title">Simulated crack extension over 100 hours</title>',
+           '<desc id="desc">Nine measured crack-growth rates inform forecasts for three hypothetical chemistry schedules. '
+           'The lines show median simulated extension in millimeters.</desc>',
            '<rect width="850" height="540" fill="white"/>',
-           '<g font-family="Arial" fill="#172033"><text x="45" y="30" font-size="22">How far does the crack grow over 100 hours?</text>',
-           '<text x="45" y="54" font-size="13">Shading shows 90% uncertainty in median growth at fixed K = 31 MPa√m.</text>']
+           '<g font-family="Arial" fill="#172033"><text x="45" y="30" font-size="22">Simulated crack extension over 100 hours</text>',
+           '<text x="45" y="54" font-size="13">Bands show the central 90% of simulated median growth paths at fixed K = 31 MPa√m.</text>']
     for j in range(5):
         value=ymax*j/4; yy=y(value)
         parts.append(f'<line x1="80" x2="730" y1="{yy}" y2="{yy}" stroke="#dce2e8"/><text x="12" y="{yy+4}" font-size="12">{value:.3f}</text>')
