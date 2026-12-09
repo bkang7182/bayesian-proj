@@ -1,5 +1,6 @@
 import math
 import unittest
+from statistics import variance
 import project as p
 
 class Checks(unittest.TestCase):
@@ -58,11 +59,24 @@ class Checks(unittest.TestCase):
                 for field in ('prediction', 'low90', 'high90'):
                     self.assertEqual(after[case][field], before[case][field])
 
-    def test_predictive_variance_and_identifiability(self):
-        post=p.fit(p.load_data()); x=p.features(p.load_data()[0])
-        latent=post['b']/post['a']*p.dot(x,[p.dot(v,x) for v in post['V']])
-        predictive=latent+post['b']/post['a']
-        self.assertGreater(predictive,latent)
+    def test_predictive_log_rate_variance(self):
+        rows = p.load_data()
+        post = p.fit(rows)
+        row = rows[0]
+        x = p.features(row)
+        leverage = p.dot(x, [p.dot(v, x) for v in post['V']])
+        # The inverse-gamma posterior mean is b/(a-1). A new observation
+        # adds one residual variance to the latent log-rate variance.
+        residual = post['b'] / (post['a'] - 1)
+        for predictive in (False, True):
+            with self.subTest(predictive=predictive):
+                expected = residual * (leverage + int(predictive))
+                simulated = p.rate_samples(post, row, predictive, seed=42, n=10000)
+                actual = variance(map(math.log, simulated))
+                self.assertAlmostEqual(actual / expected, 1.0, delta=0.08)
+
+    def test_identifiability_and_reproducibility(self):
+        post = p.fit(p.load_data())
         for delta in [-10,0,10]: self.assertEqual((31/31)**delta,1)
         self.assertEqual(p.draw_parameters(post,5),p.draw_parameters(post,5))
 
