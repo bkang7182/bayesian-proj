@@ -80,12 +80,22 @@ def draw_parameters(post, n=4000, seed=SEED):
         out.append((beta,variance))
     return out
 
+def _sorted_quantile(ordered, q):
+    position = (len(ordered) - 1) * q
+    lower = int(position)
+    upper = min(lower + 1, len(ordered) - 1)
+    return ordered[lower] + (position - lower) * (ordered[upper] - ordered[lower])
+
 def quantile(values, q):
-    v=sorted(values); z=(len(v)-1)*q; lo=int(z); hi=min(lo+1,len(v)-1)
-    return v[lo]+(z-lo)*(v[hi]-v[lo])
+    return _sorted_quantile(sorted(values), q)
 
 def summary(values):
-    return {'low90':quantile(values,.05),'median':quantile(values,.5),'high90':quantile(values,.95)}
+    ordered = sorted(values)
+    return {
+        'low90': _sorted_quantile(ordered, .05),
+        'median': _sorted_quantile(ordered, .5),
+        'high90': _sorted_quantile(ordered, .95),
+    }
 
 def rate_samples(post, row, predictive=False, seed=SEED, n=4000):
     rng=random.Random(seed+1); x=features(row,post['slope']); base=physics(row['m'])
