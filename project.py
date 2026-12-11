@@ -156,9 +156,10 @@ def trajectories(post, rows):
     specs={'case_1_constant':([cases[1]],[100]),'case_9_constant':([cases[9]],[100]),
            'case_9_to_1_at_50h':([cases[9],cases[1]],[50,50])}
     out=[]
+    parameter_draws = draw_parameters(post, n=2000)
     for name,(conditions,durations) in specs.items():
         paths=[]
-        for beta,var in draw_parameters(post,n=2000):
+        for beta, _ in parameter_draws:
             rates=[physics(r['m'])*math.exp(dot(beta,features(r,post['slope']))) for r in conditions]
             paths.append(integrate_segments(rates,durations,5))
         for i in range(len(paths[0])):
