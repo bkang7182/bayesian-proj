@@ -53,6 +53,12 @@ def cholesky(A):
             L[i][j]=math.sqrt(value) if i==j else value/L[j][j]
     return L
 
+def log_rate_ratio(row):
+    measured = row['CGR_mm_s']
+    if not math.isfinite(measured) or measured <= 0:
+        raise ValueError(f"Case {row.get('case', '?')}: CGR_mm_s must be positive and finite")
+    return math.log(measured / physics(row['m']))
+
 def fit(rows, slope=True, tau=1., a0=2., b0=.5):
     """Conjugate Bayesian regression on log(measured rate / physical rate).
     sigma² ~ InvGamma(a0,b0); beta|sigma² ~ Normal(0,sigma² tau² I).
@@ -62,7 +68,7 @@ def fit(rows, slope=True, tau=1., a0=2., b0=.5):
         raise ValueError('Prior hyperparameters must be positive')
     p=2 if slope else 1
     X=[features(r,slope) for r in rows]
-    y=[math.log(r['CGR_mm_s']/physics(r['m'])) for r in rows]
+    y=[log_rate_ratio(r) for r in rows]
     precision=[[float(i==j)/tau**2+sum(x[i]*x[j] for x in X)
                 for j in range(p)] for i in range(p)]
     V=inverse(precision)
@@ -105,7 +111,7 @@ def rate_samples(post, row, predictive=False, seed=SEED, n=4000):
 def log_predictive_density(post,row):
     # Student-t density of log-rate, including unknown coefficients and variance.
     x=features(row,post['slope'])
-    y=math.log(row['CGR_mm_s']/physics(row['m']))
+    y=log_rate_ratio(row)
     nu=2*post['a']; mu=dot(post['mu'],x)
     s2=post['b']/post['a']*(1+dot(x,[dot(v,x) for v in post['V']]))
     return (math.lgamma((nu+1)/2)-math.lgamma(nu/2)-.5*math.log(nu*math.pi*s2)
