@@ -64,8 +64,9 @@ def fit(rows, slope=True, tau=1., a0=2., b0=.5):
     sigma² ~ InvGamma(a0,b0); beta|sigma² ~ Normal(0,sigma² tau² I).
     The prior sets the starting spread before any measurements enter the fit.
     """
-    if tau<=0 or a0<=0 or b0<=0:
-        raise ValueError('Prior hyperparameters must be positive')
+    for name, value in (('tau', tau), ('a0', a0), ('b0', b0)):
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"Prior hyperparameter {name} must be positive and finite")
     p=2 if slope else 1
     X=[features(r,slope) for r in rows]
     y=[log_rate_ratio(r) for r in rows]
