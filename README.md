@@ -6,6 +6,16 @@ A Python study of how nine stress-corrosion measurements constrain a crack-growt
 
 The switch scenario uses case 9 chemistry for 50 hours, followed by case 1 chemistry for 50 hours. Each shaded band contains the central 90% of projected median growth paths under coefficient uncertainty. The assumed stress intensity is fixed at 31 MPa√m.
 
+### Simulated crack extension at 100 hours
+
+| Chemistry schedule | Median extension (µm) | Central 90% interval (µm) |
+|---|---:|---:|
+| Case 1 throughout | 5.0 | 2.5–10.0 |
+| Case 9 for 50 h, then case 1 for 50 h | 24.3 | 15.4–39.2 |
+| Case 9 throughout | 42.8 | 25.5–73.7 |
+
+[Full simulated trajectories in millimeters](results/trajectories.csv)
+
 ## Results
 
 | Held-out chemistry test | Log₁₀ RMSE ↓ | 90% interval coverage | Mean log predictive density ↑ |
