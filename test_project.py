@@ -1,5 +1,6 @@
 import math
 import unittest
+from unittest.mock import patch
 from statistics import variance
 import project as p
 
@@ -23,6 +24,20 @@ class Checks(unittest.TestCase):
         post = p.fit(rows)
         expected = p.trajectories(post, rows)
         self.assertEqual(expected, p.trajectories(post, list(reversed(rows))))
+
+    def test_simulated_switch_at_50_hours(self):
+        rows = p.load_data()
+        cases = {row['case']: row for row in rows}
+        rate_9 = p.physics(cases[9]['m'])
+        rate_1 = p.physics(cases[1]['m'])
+        # A zero coefficient draw leaves the physical rates unchanged.
+        with patch.object(p, 'draw_parameters', return_value=[([0., 0.], 1.)]):
+            forecast = p.trajectories(p.fit(rows), rows)
+        switched = {r['hours']: r for r in forecast if r['scenario'] == 'case_9_to_1_at_50h'}
+        for hour in (45, 50, 55, 100):
+            with self.subTest(hour=hour):
+                expected = 3600 * (rate_9 * min(hour, 50) + rate_1 * max(hour - 50, 0))
+                self.assertTrue(math.isclose(switched[hour]['median'], expected, rel_tol=1e-12))
 
     def test_integration(self):
         result=p.integrate_segments([1e-8,3e-8],[47,53],7)
