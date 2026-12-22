@@ -119,8 +119,11 @@ def log_predictive_density(post,row):
             -(nu+1)/2*math.log1p((y-mu)**2/(nu*s2)))
 
 def validate(rows,slope=True,tau=1.):
+    groups = sorted({row['group'] for row in rows})
+    if len(groups) < 2:
+        raise ValueError("Held-out validation requires at least two chemistry groups")
     out=[]
-    for group in sorted({r['group'] for r in rows}):
+    for group in groups:
         training=[r for r in rows if r['group']!=group]
         post=fit(training,slope,tau)
         for r in rows:
