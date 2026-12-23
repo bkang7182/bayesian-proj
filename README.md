@@ -23,7 +23,7 @@ The switch scenario uses case 9 chemistry for 50 hours, followed by case 1 chemi
 | Single correction | 0.392 | 7/9 | −1.679 |
 | Correction varies with repassivation exponent | 0.364 | 7/9 | −1.577 |
 
-Both models missed cases 8 and 9, which belong to the same withheld gas mixture. Both measured rates exceeded the upper predictive bounds for the model with a slope. Testing at multiple initial stress intensities would answer a different open question: how the correction changes with loading. The nine experiments here all share one initial value.
+Both models missed cases 8 and 9, which belong to the same withheld gas mixture. The measured rates for cases 8 and 9 were 2.2 and 1.6 times the slope model’s respective upper 90% interval bounds. Both cases had repassivation exponents within the training range for that fold, so checking that range alone would have flagged neither miss. Testing at multiple initial stress intensities would answer a different open question: how the correction changes with loading. The nine experiments here all share one initial value.
 
 ### Reading the result files
 
