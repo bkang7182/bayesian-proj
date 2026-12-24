@@ -88,6 +88,10 @@ def draw_parameters(post, n=4000, seed=SEED):
     return out
 
 def _sorted_quantile(ordered, q):
+    if not ordered:
+        raise ValueError("Quantiles require at least one sample")
+    if not 0 <= q <= 1:
+        raise ValueError("Quantile probability must be between 0 and 1 inclusive")
     position = (len(ordered) - 1) * q
     lower = int(position)
     upper = min(lower + 1, len(ordered) - 1)
