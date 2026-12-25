@@ -5,6 +5,18 @@ from statistics import variance
 import project as p
 
 class Checks(unittest.TestCase):
+    def test_quantile_boundaries_and_invalid_samples(self):
+        values = [10, 0]
+        for probability, expected in ((0, 0), (0.25, 2.5), (1, 10)):
+            with self.subTest(probability=probability):
+                self.assertEqual(p.quantile(values, probability), expected)
+        for probability in (-0.1, 1.1, math.nan, math.inf):
+            with self.subTest(probability=probability):
+                with self.assertRaises(ValueError):
+                    p.quantile(values, probability)
+        with self.assertRaises(ValueError):
+            p.summary([])
+
     def test_physics(self):
         self.assertAlmostEqual(p.physics(.91)/8.146378869880442e-9,1)
         self.assertAlmostEqual(p.physics(.8,62)/p.physics(.8,31),2**3.2)
