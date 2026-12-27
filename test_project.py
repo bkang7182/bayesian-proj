@@ -37,6 +37,18 @@ class Checks(unittest.TestCase):
         expected = p.trajectories(post, rows)
         self.assertEqual(expected, p.trajectories(post, list(reversed(rows))))
 
+    def test_trajectory_requires_one_row_per_scheduled_case(self):
+        rows = p.load_data()
+        post = p.fit(rows)
+        for case in (1, 9):
+            original = next(row for row in rows if row['case'] == case)
+            missing = [row for row in rows if row['case'] != case]
+            duplicate = rows + [dict(original)]
+            for reason, inputs in (('Missing', missing), ('Duplicate', duplicate)):
+                with self.subTest(case=case, reason=reason):
+                    with self.assertRaisesRegex(ValueError, f'{reason}.*case {case}$'):
+                        p.trajectories(post, inputs)
+
     def test_simulated_switch_at_50_hours(self):
         rows = p.load_data()
         cases = {row['case']: row for row in rows}
