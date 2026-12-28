@@ -156,12 +156,18 @@ def integrate_segments(rates, durations_hours, step_hours=1.):
     for v,duration in zip(rates,durations_hours):
         if not math.isfinite(v) or v<0 or not math.isfinite(duration) or duration<0:
             raise ValueError('Invalid rate or duration')
-        remaining=duration
-        while remaining>1e-10:
-            h=min(step_hours,remaining)
+        segment_start = time
+        elapsed = 0.
+        step = 1
+        while elapsed < duration:
+            endpoint = min(step * step_hours, duration)
+            h = endpoint - elapsed
             k1=k2=k3=k4=v  # Constant in a and time inside this segment.
             a+=h*3600*(k1+2*k2+2*k3+k4)/6
-            time+=h; remaining-=h; history.append((time,a))
+            elapsed = endpoint
+            time = segment_start + elapsed
+            history.append((time, a))
+            step += 1
     return history
 
 def trajectories(post, rows):
