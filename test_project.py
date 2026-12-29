@@ -68,6 +68,16 @@ class Checks(unittest.TestCase):
         self.assertAlmostEqual(result[-1][1],3600*(47e-8+53*3e-8))
         self.assertTrue(all(a[1]<=b[1] for a,b in zip(result,result[1:])))
 
+    def test_short_simulated_exposures_reach_the_endpoint(self):
+        rate = 2e-8  # Synthetic constant rate in mm/s.
+        for duration in (5e-11, 1 + 5e-11):
+            with self.subTest(duration_hours=duration):
+                path = p.integrate_segments([rate], [duration], step_hours=1)
+                end_hour, extension_mm = path[-1]
+                self.assertEqual(end_hour, duration)
+                expected_mm = rate * 3600 * duration
+                self.assertTrue(math.isclose(extension_mm, expected_mm, rel_tol=1e-14))
+
     def test_nonfinite_integration_times(self):
         for value in (math.nan, math.inf, -math.inf):
             with self.assertRaises(ValueError):
