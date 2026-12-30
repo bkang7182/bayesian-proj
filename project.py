@@ -182,15 +182,22 @@ def trajectories(post, rows):
     for case in (1, 9):
         if case not in cases:
             raise ValueError(f"Missing trajectory input for case {case}")
-    specs={'case_1_constant':([cases[1]],[100]),'case_9_constant':([cases[9]],[100]),
-           'case_9_to_1_at_50h':([cases[9],cases[1]],[50,50])}
-    out=[]
+    specs = {
+        'case_1_constant': ([1], [100]),
+        'case_9_constant': ([9], [100]),
+        'case_9_to_1_at_50h': ([9, 1], [50, 50]),
+    }
+    out = []
     parameter_draws = draw_parameters(post, n=2000)
-    for name,(conditions,durations) in specs.items():
-        paths=[]
-        for beta, _ in parameter_draws:
-            rates=[physics(r['m'])*math.exp(dot(beta,features(r,post['slope']))) for r in conditions]
-            paths.append(integrate_segments(rates,durations,5))
+    rates_by_case = {}
+    for case, row in cases.items():
+        base_rate = physics(row['m'])
+        x = features(row, post['slope'])
+        rates_by_case[case] = [base_rate * math.exp(dot(beta, x)) for beta, _ in parameter_draws]
+    for name, (schedule, durations) in specs.items():
+        # Match the same posterior draw across every segment of a path.
+        segment_rates = zip(*(rates_by_case[case] for case in schedule))
+        paths = [integrate_segments(rates, durations, 5) for rates in segment_rates]
         for i in range(len(paths[0])):
             out.append(dict(scenario=name,hours=paths[0][i][0],**summary([p[i][1] for p in paths])))
     return out
