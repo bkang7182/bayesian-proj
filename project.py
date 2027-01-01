@@ -129,6 +129,8 @@ def validate(rows,slope=True,tau=1.):
     out=[]
     for group in groups:
         training=[r for r in rows if r['group']!=group]
+        min_training_m = min(row['m'] for row in training)
+        max_training_m = max(row['m'] for row in training)
         post=fit(training,slope,tau)
         for r in rows:
             if r['group']!=group:
@@ -139,7 +141,7 @@ def validate(rows,slope=True,tau=1.):
             out.append(dict(case=int(r['case']),group=group,observed=r['CGR_mm_s'],
                             prediction=median,low90=band['low90'],high90=band['high90'],
                             log_density=log_predictive_density(post,r),
-                            outside_training_m_range=not min(t['m'] for t in training)<=r['m']<=max(t['m'] for t in training)))
+                            outside_training_m_range=not (min_training_m <= r['m'] <= max_training_m)))
     errors=[math.log10(r['prediction']/r['observed']) for r in out]
     metrics=dict(log10_RMSE=math.sqrt(sum(e*e for e in errors)/len(out)),
                  coverage90=sum(r['low90']<=r['observed']<=r['high90'] for r in out)/len(out),
