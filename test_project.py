@@ -89,6 +89,18 @@ class Checks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.integrate_segments([1e-8], [1], value)
 
+    def test_extrapolation_uses_only_training_groups(self):
+        # Synthetic group A spans both sides and both endpoints of B's range.
+        groups = {'A': [0.6, 0.7, 0.75, 0.8, 0.9], 'B': [0.7, 0.8]}
+        rows = []
+        for group, exponents in groups.items():
+            for m in exponents:
+                rows.append(dict(case=len(rows) + 1, group=group, m=m, CGR_mm_s=1e-8))
+        predictions, _ = p.validate(rows)
+        flags = {row['case']: row['outside_training_m_range'] for row in predictions}
+        self.assertEqual(flags, {1: True, 2: False, 3: False, 4: False,
+                                 5: True, 6: False, 7: False})
+
     def test_no_label_leakage(self):
         rows = p.load_data()
         baseline, _ = p.validate(rows)
